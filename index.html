@@ -293,6 +293,37 @@ a.bikelink:hover b{color:var(--neon)}
 .pro-bk{display:flex;flex-wrap:wrap;gap:6px}
 .ctx{font-size:13px;line-height:1.5;color:var(--body,inherit)}
 .ps-foot{padding:12px 16px;border-top:1px solid var(--line)}
+
+.dash{display:flex;flex-direction:column;gap:14px}.dash .grid.two{margin:0}
+.goal .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
+.goal .n{font-size:40px;font-weight:600;line-height:1.05}.goal .n span{font-size:16px;color:var(--muted);font-weight:400}.goal .n.sm{font-size:22px;text-align:right}
+.goal-b{text-align:right}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.minis div{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.minis b{font-size:17px}.minis span{font-size:11px;color:var(--muted)}
+.acts-h{display:flex;justify-content:space-between;align-items:center}.acts-h h2{margin:0}
+.chk-row{justify-content:flex-start;gap:12px}
+.chk{width:22px;height:22px;flex-shrink:0;accent-color:var(--neon);cursor:pointer;margin:0}
+.grow{flex:1;min-width:0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ok{color:var(--neon)!important}.hint{margin-top:10px;font-size:11px}
+.stat{font-size:12px;color:var(--muted);white-space:nowrap}
+.sbar{display:flex;gap:8px;margin-bottom:10px}.sbar input{flex:1;min-width:0}.sbar select{max-width:42%}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.chip{border-radius:99px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.chip span{opacity:.6;margin-left:4px}.chip.on{background:var(--solid);color:var(--solid-ink);border-color:transparent}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.bc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.bc:hover{border-color:var(--neon);transform:translateY(-2px)}
+.bc-img{aspect-ratio:4/3;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bc-img img{width:100%;height:100%;object-fit:cover}
+.bc-b{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.bc-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bc-f{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.bc-p{font-size:18px;font-weight:600}
+.bc-n{font-size:12px;color:var(--neon)}
+.hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}.hist b{color:var(--muted);font-weight:500;margin-right:6px}
+@media (max-width:760px){.bgrid{grid-template-columns:1fr 1fr;gap:10px}.bc-b{padding:10px}.bc-t{flex-direction:column;align-items:flex-start;gap:4px}.bc-p{font-size:16px}.bc-f{flex-direction:column;gap:2px}.minis{grid-template-columns:repeat(2,1fr)}.goal .n{font-size:34px}}
 </style></head><body><div id="app"><p style="padding:40px;color:#a39686;font-family:system-ui">Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.SD_URL="https://pbcqgkvhaghoxvhglvdh.supabase.co";window.SD_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBiY3Fna3ZoYWdob3h2aGdsdmRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1ODgxNTksImV4cCI6MjExMDE2NDE1OX0.8w4wZ29Ro3bytll6WDdwpPakG9jmoKJ9eYeWBecYhz0";if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
@@ -411,51 +442,58 @@ function sampleNote(){return hasSample()?'<div class="note"><span>Sample rows ar
 function pillStatus(s){var c={Listed:'p-good',Draft:'p-mute',Reserved:'p-warn',Sold:'p-acc'}[s]||'p-mute';return '<span class="pill '+c+'">'+esc(s)+'</span>'}
 function pillHeat(h){var c={Hot:'p-crit',Warm:'p-warn',Cold:'p-mute'}[h]||'p-mute';return '<span class="pill '+c+'">'+esc(h)+'</span>'}
 
+function IMG(id){return typeof PH==='function'?PH(id):'/_blob/'+encodeURIComponent(id)}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function vDashboard(){
   var st=stats(),t=+S.settings.target||0,bonus=+S.settings.bonus||0,pct=t?Math.min(100,Math.round(st.month/t*100)):0;
-  var brands={};st.open.forEach(function(b){brands[b.brand]=(brands[b.brand]||0)+1});
-  var bl=Object.keys(brands).map(function(k){return '<div class="row"><span>'+esc(k)+'</span><span class="v">'+brands[k]+'</span></div>'}).join('')||'<p class="sub">No bikes added yet.</p>';
-  var val=st.listed.reduce(function(a,b){return a+(+b.price||0)},0);
-  var max=Math.max(1,st.buy,st.store);
-  var dl=st.due.map(function(p){return '<div class="row"><span><b>'+esc(p.name)+'</b><br><span class="sub">'+esc(p.interest)+'</span></span><span class="v">'+pillHeat(p.heat)+' '+fdate(p.next)+'</span></div>'}).join('')||'<p class="sub">Nobody to follow up today.</p>';
-  var open=storeNow();
-  return '<div class="head"><div><h1>Dashboard</h1><p>Your sales, your bonus and the state of the store at a glance.</p></div><div class="tools"><button data-act="settings">Edit target and totals</button></div></div>'+sampleNote()+
-  '<div class="grid kpis">'+
-   '<div class="card kpi"><div class="l">Bikes sold</div><div class="n">'+st.total+'</div><div class="s">About '+esc(S.settings.baseSold)+' before this tool</div></div>'+
-   '<div class="card kpi"><div class="l">Sold this month</div><div class="n">'+st.month+(t?'<span class="sub"> / '+t+'</span>':'')+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="s">Monthly target</div></div>'+
-   '<div class="card kpi hot"><div class="l">Bonus earned</div><div class="n">'+eur(st.total*bonus)+'</div><div class="s">'+eur(bonus)+' per bike · '+eur(st.month*bonus)+' this month</div></div>'+
-   '<div class="card kpi"><div class="l">Follow-ups due</div><div class="n">'+st.due.length+'</div><div class="s">'+st.hot+' hot prospect'+(st.hot===1?'':'s')+'</div></div>'+
-  '</div><div class="grid two">'+vActions()+
-   '<div class="card"><h2>Bikes for sale by brand</h2><div class="rows">'+bl+'</div><div class="row"><span class="sub">Live on Buycycle</span><span class="v">'+st.listed.length+' · '+eur(val)+'</span></div></div>'+
-   '<div class="card"><h2>Sales by channel</h2><div class="rows">'+
-     '<div><div class="row"><span>Buycycle</span><span class="v">'+st.buy+'</span></div><div class="bar"><i style="width:'+Math.round(st.buy/max*100)+'%"></i></div></div>'+
-     '<div style="margin-top:10px"><div class="row"><span>In store</span><span class="v">'+st.store+'</span></div><div class="bar"><i style="width:'+Math.round(st.store/max*100)+'%"></i></div></div></div></div>'+
-   
-   '<div class="card"><h2>Store</h2><div class="rows">'+
-     '<div class="row"><span>La Turbie</span><span class="pill '+(open?'p-good':'p-mute')+'">'+(open?'Open now':'Closed now')+'</span></div>'+
-     '<div class="row"><span>Monday</span><span class="v">9:00 to 15:00</span></div><div class="row"><span>Tuesday</span><span class="v">Closed</span></div><div class="row"><span>Wednesday to Sunday</span><span class="v">9:00 to 18:00</span></div></div></div>'+
-   '<div class="card"><h2>What we can sell</h2><div class="rows">'+
-     '<div class="row"><span><b>Officine Mattio</b><br><span class="sub">Test bikes on Buycycle, new bikes in store, full made-to-measure</span></span></div>'+
-     '<div class="row"><span><b>Bianchi</b><br><span class="sub">New bikes in store, any bike from factory stock on request</span></span></div>'+
-     '<div class="row"><span><b>Ducati</b><br><span class="sub">One new bike in store, the rest on order</span></span></div></div></div>'+
+  var mname=new Date().toLocaleDateString('en-GB',{month:'long'});
+  var live=st.listed,val=live.reduce(function(a,b){return a+(+b.price||0)},0);
+  var wv=live.filter(function(b){return b.stats&&b.stats.views!=null&&b.stats.views!==''});
+  var top=wv.slice().sort(function(a,b){return (+b.stats.views||0)-(+a.stats.views||0)}).slice(0,5);
+  var cold=live.filter(function(b){return (days(b.listed)||0)>=14&&b.stats&&!+b.stats.likes});
+  var bk=function(b,right){return '<a class="row act-row" href="#bike-'+esc(b.id)+'"><span><b>'+esc(b.model)+' '+esc(b.size||'')+'</b><br><span class="sub">'+esc(b.group||'')+' · '+eur(b.price)+'</span></span><span class="v">'+right+'</span></a>'};
+  var store=storeNow();
+  return '<div class="head"><div><h1>Dashboard</h1><p>'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</p></div><div class="tools"><button class="sm" data-act="settings">Target and totals</button></div></div>'+sampleNote()+
+  '<div class="dash">'+
+   '<div class="card goal"><div class="goal-top"><div><div class="l">'+esc(mname)+' goal</div><div class="n">'+st.month+'<span> / '+t+' bikes</span></div></div><div class="goal-b"><div class="l">Bonus this month</div><div class="n sm">'+eur(st.month*bonus)+'</div></div></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="minis"><div><b>'+live.length+'</b><span>live on Buycycle</span></div><div><b>'+S.prospects.length+'</b><span>prospects</span></div><div><b>'+st.hot+'</b><span>hot</span></div><div><b>'+eur(st.total*bonus)+'</b><span>bonus total</span></div></div></div>'+
+   vActions()+
+   '<div class="grid two">'+
+    '<div class="card"><h2>Most viewed</h2>'+(top.map(function(b){return bk(b,'<span class="stat">'+b.stats.views+' views</span> <span class="stat">♥ '+(+b.stats.likes||0)+'</span>')}).join('')||'<p class="sub">No Buycycle figures yet.</p>')+'</div>'+
+    '<div class="card"><h2>Needs a push</h2><p class="sub" style="margin:0 0 4px">Live for 2+ weeks with no likes.</p>'+(cold.map(function(b){return bk(b,'<span class="stat">'+(b.stats.views||0)+' views · '+days(b.listed)+' d</span>')}).join('')||'<p class="sub">Nothing to flag.</p>')+'</div>'+
+   '</div>'+
+   '<div class="grid two">'+
+    '<div class="card"><h2>Totals</h2><div class="row"><span>Bikes sold</span><span class="v">'+st.total+'</span></div><div class="row"><span>Sold on Buycycle</span><span class="v">'+st.buy+'</span></div><div class="row"><span>Sold in store</span><span class="v">'+st.store+'</span></div><div class="row"><span>Stock live on Buycycle</span><span class="v">'+eur(val)+'</span></div></div>'+
+    '<div class="card"><h2>Store <span class="pill '+(store?'p-good':'p-mute')+'">'+(store?'Open now':'Closed now')+'</span></h2><div class="row"><span>Monday</span><span class="v">9:00–15:00</span></div><div class="row"><span>Tuesday</span><span class="v">Closed</span></div><div class="row"><span>Wed–Sun</span><span class="v">9:00–18:00</span></div><p class="sub" style="margin-top:10px">Officine Mattio: test bikes, new and made-to-measure · Bianchi: new, factory stock on request · Ducati: one in store, rest on order</p></div>'+
+   '</div>'+
   '</div>';
 }
-
-function vSales(){
-  var brands=[];S.bikes.forEach(function(b){if(brands.indexOf(b.brand)<0)brands.push(b.brand)});
-  var list=sortBikes(S.bikes.filter(function(b){return (!filt.status||b.status===filt.status)&&(!filt.brand||b.brand===filt.brand)&&(!filt.q||matchQ(b,filt.q))}));
-  var rows=list.map(function(b){var d=b.status==='Sold'?null:days(b.listed);
-    return '<tr><td><a class="bikelink" href="#bike-'+esc(b.id)+'"><b>'+esc(bikeName(b))+'</b></a>'+(b.sample?' <span class="pill p-mute">Sample</span>':'')+'<br><span class="sub">'+esc([b.size&&('Size '+b.size),b.group,b.wheels].filter(Boolean).join(' · '))+'</span></td>'+
-    '<td>'+esc(b.cond)+'</td><td class="num">'+eur(b.status==='Sold'&&b.soldPrice?b.soldPrice:b.price)+'</td><td class="num">'+marginCell(b)+'</td><td>'+pillStatus(b.status)+(b.status==='Sold'?'<br><span class="sub">'+esc(b.channel||'')+' '+fdate(b.soldDate)+'</span>':'')+'</td>'+
-    '<td class="num">'+(d==null?'':d+' d')+'</td><td>'+(b.url?'<a class="link" href="'+esc(b.url)+'" target="_blank" rel="noopener">Open listing</a>':'<span class="sub">No link</span>')+'</td>'+
-    '<td><div class="tools"><button class="sm" data-act="edit-bike" data-id="'+b.id+'">Edit</button>'+(b.status!=='Sold'?'<button class="sm pri" data-act="sell" data-id="'+b.id+'">Mark sold</button>':'')+'</div></td></tr>'}).join('');
-  return '<div class="head"><div><h1>Sales</h1><p>Every bike you have for sale, its listing details and its Buycycle link.</p></div><div class="tools">'+
-   '<select id="f-status" aria-label="Filter by status"><option value="">All statuses</option>'+['Draft','Listed','Reserved','Sold'].map(function(s){return '<option'+(filt.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
-   '<select id="f-brand" aria-label="Filter by brand"><option value="">All brands</option>'+brands.map(function(s){return '<option'+(filt.brand===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select>'+
-   '<input id="f-q" type="search" placeholder="Search a bike: santiago rt, lemma 54, rival…" aria-label="Search bikes" autocomplete="off" value="'+esc(filt.q)+'" style="min-width:240px">'+(filt.q?'<span class="sub">'+list.length+' bike'+(list.length===1?'':'s')+(list.length===1?' · press Enter to open':'')+'</span>':'')+'<select id="f-sort" aria-label="Sort bikes">'+SORTS.map(function(s){return '<option value="'+s[0]+'"'+(filt.sort===s[0]?' selected':'')+'>'+(s[0]?'Sort: ':'')+s[1]+'</option>'}).join('')+'</select><button class="pri" data-act="add-bike">Add bike</button></div></div>'+sampleNote()+
-   '<div class="card scroll"><table><thead><tr><th>Bike</th><th>Condition</th><th class="num">Price</th><th class="num">Shop margin</th><th>Status</th><th class="num">Listed for</th><th>Buycycle</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="sub">No bikes match. Add one with the button above.</td></tr>')+'</tbody></table></div>';
+function vActions(){
+  var t=today(),ps=S.prospects.filter(function(p){return p.next}).sort(function(a,b){return a.next<b.next?-1:1});
+  var now=ps.filter(function(p){return p.next<=t}),later=ps.filter(function(p){return p.next>t});
+  var row=function(p){return '<div class="row chk-row"><input type="checkbox" class="chk" data-done="'+p.id+'" aria-label="Mark follow-up with '+esc(p.name)+' as done"><a class="act-row grow" href="#prospects" data-pro="'+p.id+'"><span><b>'+esc(p.name)+'</b> '+pillHeat(p.heat)+'<br><span class="sub">'+esc(p.action||'Follow up')+'</span></span><span class="v">'+dueTag(p.next)+'</span></a></div>'};
+  var todos=(S.todos||[]).map(function(x){return '<label class="row chk-row"><input type="checkbox" class="chk" data-todo="'+x.id+'"><span class="grow">'+esc(x.text)+'</span>'+(x.date?'<span class="v">'+dueTag(x.date)+'</span>':'')+'</label>'}).join('');
+  return '<div class="card acts"><div class="acts-h"><h2>To do</h2><button class="sm" data-act="add-todo">+ Task</button></div>'+
+    '<h3 class="act-h">Today'+(now.length?' · '+now.length:'')+'</h3>'+(now.map(row).join('')||'<p class="sub ok">✓ All follow-ups done for today.</p>')+
+    (later.length?'<h3 class="act-h">Coming up</h3>'+later.map(row).join(''):'')+
+    (todos?'<h3 class="act-h">Tasks</h3>'+todos:'')+'<p class="sub hint">Tick a box when it is done.</p></div>';
 }
-
+function vSales(){
+  var cnt={'':0,Listed:0,Draft:0,Reserved:0,Sold:0};S.bikes.forEach(function(b){cnt['']++;cnt[b.status]=(cnt[b.status]||0)+1});
+  var list=sortBikes(S.bikes.filter(function(b){return (!filt.status||b.status===filt.status)&&(!filt.q||matchQ(b,filt.q))}));
+  var chips=[['','All'],['Listed','Live'],['Draft','Draft'],['Sold','Sold']].filter(function(c){return c[0]===''||cnt[c[0]]}).map(function(c){return '<button class="chip'+(filt.status===c[0]?' on':'')+'" data-act="fst" data-v="'+c[0]+'">'+c[1]+' <span>'+(cnt[c[0]]||0)+'</span></button>'}).join('');
+  var cards=list.map(function(b){var s=b.stats||{},d=b.status==='Sold'?null:days(b.listed),n=interestedIn(b).length,ph=(b.photos||[])[0];
+    return '<a class="bc" href="#bike-'+esc(b.id)+'"><div class="bc-img">'+(ph?'<img loading="lazy" src="'+IMG(ph)+'" alt="">':'<span class="sub">No photo</span>')+'</div><div class="bc-b">'+
+      '<div class="bc-t"><b>'+esc(b.model)+' '+esc(b.size||'')+'</b>'+pillStatus(b.status==='Listed'?'Listed':b.status)+'</div>'+
+      '<div class="sub">'+esc([b.group,b.year].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="bc-f"><span class="bc-p">'+eur(salePrice(b))+'</span><span class="sub">'+(s.views!=null&&s.views!==''?s.views+' views · ♥ '+(+s.likes||0):'')+(d!=null&&b.status==='Listed'?' · '+d+' d':'')+'</span></div>'+
+      (n?'<div class="bc-n">'+n+' interested</div>':'')+'</div></a>'}).join('');
+  return '<div class="head"><div><h1>Sales</h1><p>'+cnt.Listed+' bikes live on Buycycle. Tap a bike to open it.</p></div><div class="tools"><button class="pri" data-act="add-bike">Add bike</button></div></div>'+sampleNote()+
+   '<div class="sbar"><input id="f-q" type="search" placeholder="Search: lemma 54, rival, santiago…" aria-label="Search bikes" autocomplete="off" value="'+esc(filt.q)+'">'+
+   '<select id="f-sort" aria-label="Sort bikes">'+SORTS.map(function(s){return '<option value="'+s[0]+'"'+(filt.sort===s[0]?' selected':'')+'>'+(s[0]?'Sort: ':'')+s[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="chips">'+chips+'</div>'+
+   '<div class="bgrid">'+(cards||'<div class="card"><p class="sub">No bikes match.</p></div>')+'</div>';
+}
 var openPros={};
 function proBikes(p){var ids=p.bikeIds&&p.bikeIds.length?p.bikeIds:(p.bikeId?[p.bikeId]:[]);return ids.map(function(i){return find(S.bikes,i)}).filter(Boolean)}
 function dueTag(d){if(!d)return '<span class="sub">No follow-up</span>';var t=today();return '<span class="pill '+(d<t?'p-crit':d===t?'p-warn':'p-mute')+'">'+(d<t?'Late · ':d===t?'Today · ':'')+fdate(d)+'</span>'}
@@ -471,6 +509,7 @@ function vProspects(){
       sec('Profile','<dl class="kv"><div><dt>Interested in</dt><dd>'+esc(p.interest||'–')+'</dd></div><div><dt>Budget</dt><dd>'+(p.budget?eur(p.budget):'–')+'</dd></div><div><dt>Last contact</dt><dd>'+(p.last?fdate(p.last):'–')+'</dd></div><div><dt>Language</dt><dd>'+esc(p.lang||'–')+'</dd></div></dl>'+
         (bk.length?'<div class="pro-bk">'+bk.map(function(b){return '<a class="pill" href="#bike-'+esc(b.id)+'">'+esc([b.model,b.size,b.group].filter(Boolean).join(' · '))+'</a>'}).join('')+'</div>':''))+
       (p.context?sec('What happened','<p class="ctx">'+esc(p.context)+'</p>'):'')+
+      ((p.log||[]).length?sec('History','<ul class="hist">'+p.log.slice().reverse().map(function(l){return '<li><b>'+fdate(l.d)+'</b>'+esc(l.a||'Follow-up done')+'</li>'}).join('')+'</ul>'):'')+
       (p.notes?sec('Notes','<p class="ctx">'+esc(p.notes)+'</p>'):'')+
       '<div class="tools ps-foot"><button class="sm" data-act="edit-prospect" data-id="'+p.id+'">Edit</button></div>';
     return '<div class="pro'+(op?' open':'')+'"><button class="pro-h" data-act="tog-pro" data-id="'+p.id+'" aria-expanded="'+op+'">'+
@@ -482,17 +521,6 @@ function vProspects(){
    '<button class="pri" data-act="add-prospect">Add prospect</button></div></div>'+sampleNote()+
    '<div class="pros">'+(cards||'<div class="card"><p class="sub">No prospects yet. Add one with the button above.</p></div>')+'</div>';
 }
-function vActions(){
-  var t=today(),ps=S.prospects.filter(function(p){return p.next}).sort(function(a,b){return a.next<b.next?-1:1});
-  var now=ps.filter(function(p){return p.next<=t}),later=ps.filter(function(p){return p.next>t});
-  var row=function(p){return '<a class="row act-row" href="#prospects" data-pro="'+p.id+'"><span><b>'+esc(p.name)+'</b> '+pillHeat(p.heat)+'<br><span class="sub">'+esc(p.action||p.interest||'Follow up')+'</span></span><span class="v">'+dueTag(p.next)+'</span></a>'};
-  var todos=(S.todos||[]).map(function(x){return '<label class="row todo"><span><input type="checkbox" data-todo="'+x.id+'"> '+esc(x.text)+'</span>'+(x.date?'<span class="v">'+dueTag(x.date)+'</span>':'')+'</label>'}).join('');
-  return '<div class="card wide"><div class="row" style="border-top:0;padding-top:0"><h2 style="margin:0">Follow-ups & actions</h2><button class="sm" data-act="add-todo">Add task</button></div>'+
-    '<h3 class="act-h">Today'+(now.length?' ('+now.length+')':'')+'</h3>'+(now.map(row).join('')||'<p class="sub">Nothing due today.</p>')+
-    (later.length?'<h3 class="act-h">Coming up</h3>'+later.map(row).join(''):'')+
-    (todos?'<h3 class="act-h">Tasks</h3>'+todos:'')+'</div>';
-}
-
 var MK=[['cover','Cover visual'],['photos','Studio photos'],['reel','Reel'],['posted','Posted on Instagram']];
 function vMarketing(){
   var open=S.bikes.filter(function(b){return b.status!=='Sold'});
@@ -729,6 +757,7 @@ app.addEventListener('click',function(e){
   if(act==='edit-bike'){var b=find(S.bikes,id);openForm('Edit bike',BIKE,b,function(o){Object.assign(b,o);delete b.sample;save()},function(){remove(S.bikes,id);save()})}
   if(act==='sell'){var s=find(S.bikes,id);openForm('Mark as sold',[{k:'soldPrice',l:'Sold price (€)',type:'number'},{k:'soldDate',l:'Sale date',type:'date'},{k:'channel',l:'Channel',opts:['Buycycle','In store']}],{soldPrice:s.price,soldDate:today(),channel:'Buycycle'},function(o){Object.assign(s,o);s.status='Sold';delete s.sample;save()})}
   if(act==='copy-msg'){var pm=find(S.prospects,id),el=document.getElementById('msg-'+id);var sel=function(){if(el){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}};if(navigator.clipboard&&pm){navigator.clipboard.writeText(pm.message).then(function(){t.textContent='Copied ✓';setTimeout(function(){t.textContent='Copy message'},1600)}).catch(function(){sel();t.textContent='Selected – copy it'})}else{sel();t.textContent='Selected – copy it'}return}
+  if(act==='fst'){filt.status=t.dataset.v;render();return}
   if(act==='tog-pro'){openPros[id]=!openPros[id];render();return}
   if(act==='add-todo')openForm('Add task',[{k:'text',l:'Task',req:1,wide:1},{k:'date',l:'Date',type:'date'}],{date:today()},function(o){S.todos=S.todos||[];o.id=uid();S.todos.push(o);save()});
   if(act==='add-prospect')openForm('Add prospect',PROS,{lang:'FR',heat:'Warm',last:today()},function(o){o.id=uid();S.prospects.push(o);save()});
@@ -752,6 +781,7 @@ app.addEventListener('change',function(e){
   if(t.id==='f-brand'){filt.brand=t.value;render()}
   if(t.id==='f-sort'){filt.sort=t.value;try{localStorage.setItem('tc-sort',t.value)}catch(e){}render()}
   if(t.id==='f-heat'){filt.heat=t.value;render()}
+  if(t.dataset.done){var pd=find(S.prospects,t.dataset.done);if(pd){pd.log=(pd.log||[]).concat({d:today(),a:pd.action||'Follow-up done'});pd.last=today();var was=pd.action;pd.action='';pd.next='';save();openForm('Done ✓ – next step for '+pd.name+'?',[{k:'action',l:'Next action (leave empty if nothing)',wide:1},{k:'next',l:'Next follow-up',type:'date'}],{action:'',next:addDays(3)},function(o){pd.action=o.action;pd.next=o.action?(o.next||addDays(3)):'';save()})}return}
   if(t.dataset.todo){S.todos=(S.todos||[]).filter(function(x){return x.id!==t.dataset.todo});save();return}
   if(t.dataset.mk){var b=find(S.bikes,t.dataset.id);b.mk=b.mk||{};b.mk[t.dataset.mk]=t.checked;save()}
   if(t.id==='c-vat'||t.id==='c-fee'||t.id==='c-margin'){S.pricing[t.id.slice(2)]=+t.value||0;save()}
