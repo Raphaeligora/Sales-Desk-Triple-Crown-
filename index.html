@@ -276,6 +276,23 @@ a.bikelink:hover b{color:var(--neon)}
 .act-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 2px}
 .act-row{text-decoration:none;color:inherit}
 .todo{cursor:pointer}.todo input{margin-right:8px}
+
+.pro-t{display:flex;align-items:center;gap:8px}
+.pro-n .sub{display:block;margin-top:4px}
+.pro-b{gap:0;padding:0}
+.ps{padding:14px 16px;border-top:1px solid var(--line)}
+.ps:first-child{border-top:0}
+.ps h4{margin:0 0 8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ps p{margin:0}
+.ps-todo{background:linear-gradient(90deg,rgba(255,190,120,.10),transparent)}
+.ps-do{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:2px!important}
+.msg{white-space:pre-wrap;font-size:14px;line-height:1.55;background:rgba(255,255,255,.04);border:1px solid var(--line);border-left:3px solid var(--neon);border-radius:10px;padding:12px 14px;margin-bottom:10px;user-select:text;-webkit-user-select:text}
+.plan{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0 0 10px}
+.kv dt{font-size:11px;color:var(--muted);margin-bottom:2px}.kv dd{margin:0}
+.pro-bk{display:flex;flex-wrap:wrap;gap:6px}
+.ctx{font-size:13px;line-height:1.5;color:var(--body,inherit)}
+.ps-foot{padding:12px 16px;border-top:1px solid var(--line)}
 </style></head><body><div id="app"><p style="padding:40px;color:#a39686;font-family:system-ui">Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.SD_URL="https://pbcqgkvhaghoxvhglvdh.supabase.co";window.SD_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBiY3Fna3ZoYWdob3h2aGdsdmRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1ODgxNTksImV4cCI6MjExMDE2NDE1OX0.8w4wZ29Ro3bytll6WDdwpPakG9jmoKJ9eYeWBecYhz0";if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
@@ -444,18 +461,23 @@ function proBikes(p){var ids=p.bikeIds&&p.bikeIds.length?p.bikeIds:(p.bikeId?[p.
 function dueTag(d){if(!d)return '<span class="sub">No follow-up</span>';var t=today();return '<span class="pill '+(d<t?'p-crit':d===t?'p-warn':'p-mute')+'">'+(d<t?'Late · ':d===t?'Today · ':'')+fdate(d)+'</span>'}
 function vProspects(){
   var list=S.prospects.filter(function(p){return !filt.heat||p.heat===filt.heat}).sort(function(a,b){return (a.next||'9')<(b.next||'9')?-1:1});
+  var sec=function(t,body,cls){return '<section class="ps'+(cls?' '+cls:'')+'"><h4>'+t+'</h4>'+body+'</section>'};
   var cards=list.map(function(p){var op=!!openPros[p.id],ph=String(p.phone||'').replace(/[^0-9]/g,''),bk=proBikes(p);
+    var steps=String(p.plan||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);
+    var body=
+      sec('To do',(p.action?'<p class="ps-do">'+esc(p.action)+'</p>':'<p class="sub">No action set.</p>')+'<p class="sub">'+(p.next?'By '+fdate(p.next):'No date set')+'</p>','ps-todo')+
+      (p.message?sec('Message to send','<div class="msg" id="msg-'+p.id+'">'+esc(p.message)+'</div><div class="tools"><button class="sm pri" data-act="copy-msg" data-id="'+p.id+'">Copy message</button>'+(ph?'<a class="btn sm" href="https://wa.me/'+ph+'?text='+encodeURIComponent(p.message)+'" target="_blank" rel="noopener">Send on WhatsApp</a>':'<a class="btn sm" href="https://buycycle.com/fr-fr/profile/inbox/products" target="_blank" rel="noopener">Open Buycycle inbox</a>')+'</div>'):'')+
+      (steps.length?sec('Plan','<ol class="plan">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'):'')+
+      sec('Profile','<dl class="kv"><div><dt>Interested in</dt><dd>'+esc(p.interest||'–')+'</dd></div><div><dt>Budget</dt><dd>'+(p.budget?eur(p.budget):'–')+'</dd></div><div><dt>Last contact</dt><dd>'+(p.last?fdate(p.last):'–')+'</dd></div><div><dt>Language</dt><dd>'+esc(p.lang||'–')+'</dd></div></dl>'+
+        (bk.length?'<div class="pro-bk">'+bk.map(function(b){return '<a class="pill" href="#bike-'+esc(b.id)+'">'+esc([b.model,b.size,b.group].filter(Boolean).join(' · '))+'</a>'}).join('')+'</div>':''))+
+      (p.context?sec('What happened','<p class="ctx">'+esc(p.context)+'</p>'):'')+
+      (p.notes?sec('Notes','<p class="ctx">'+esc(p.notes)+'</p>'):'')+
+      '<div class="tools ps-foot"><button class="sm" data-act="edit-prospect" data-id="'+p.id+'">Edit</button></div>';
     return '<div class="pro'+(op?' open':'')+'"><button class="pro-h" data-act="tog-pro" data-id="'+p.id+'" aria-expanded="'+op+'">'+
-      '<span class="pro-n"><b>'+esc(p.name)+'</b> '+pillHeat(p.heat)+'<br><span class="sub">'+esc(p.action||p.interest||'')+'</span></span>'+
+      '<span class="pro-n"><span class="pro-t"><b>'+esc(p.name)+'</b>'+pillHeat(p.heat)+'</span><span class="sub">'+esc(p.action||p.interest||'')+'</span></span>'+
       '<span class="pro-r">'+dueTag(p.next)+'<span class="chev" aria-hidden="true">▾</span></span></button>'+
-      (op?'<div class="pro-b">'+
-        (p.action?'<div class="pro-act"><span class="l">Next action</span>'+esc(p.action)+'</div>':'')+
-        '<div class="pro-g"><div><span class="l">Interested in</span>'+esc(p.interest||'–')+'</div><div><span class="l">Budget</span>'+(p.budget?eur(p.budget):'–')+'</div><div><span class="l">Last contact</span>'+(p.last?fdate(p.last):'–')+'</div><div><span class="l">Language</span>'+esc(p.lang||'–')+'</div></div>'+
-        (bk.length?'<div class="pro-bk"><span class="l">Bikes</span>'+bk.map(function(b){return '<a class="pill" href="#bike-'+esc(b.id)+'">'+esc([b.model,b.size,b.group].filter(Boolean).join(' · '))+'</a>'}).join(' ')+'</div>':'')+
-        (p.notes?'<div class="pro-notes"><span class="l">Notes & strategy</span>'+esc(p.notes)+'</div>':'')+
-        '<div class="tools">'+(ph?'<a class="btn sm" href="https://wa.me/'+ph+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'<button class="sm" data-act="edit-prospect" data-id="'+p.id+'">Edit</button></div>'+
-      '</div>':'')+'</div>'}).join('');
-  return '<div class="head"><div><h1>Prospects</h1><p>Tap a prospect to see the details and the plan. Sorted by next follow-up.</p></div><div class="tools">'+
+      (op?'<div class="pro-b">'+body+'</div>':'')+'</div>'}).join('');
+  return '<div class="head"><div><h1>Prospects</h1><p>Tap a name to see what to do, the message to send and the plan.</p></div><div class="tools">'+
    '<select id="f-heat" aria-label="Filter by heat"><option value="">All prospects</option>'+['Hot','Warm','Cold'].map(function(s){return '<option'+(filt.heat===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
    '<button class="pri" data-act="add-prospect">Add prospect</button></div></div>'+sampleNote()+
    '<div class="pros">'+(cards||'<div class="card"><p class="sub">No prospects yet. Add one with the button above.</p></div>')+'</div>';
@@ -695,7 +717,7 @@ function openForm(title,fields,vals,onSave,onDelete){
   d.showModal();
 }
 var BIKE=[{k:'brand',l:'Brand',opts:['Officine Mattio','Bianchi','Ducati']},{k:'model',l:'Model',req:1},{k:'year',l:'Year'},{k:'km',l:'Mileage (km)',type:'number'},{k:'size',l:'Size'},{k:'group',l:'Groupset'},{k:'wheels',l:'Wheels'},{k:'cond',l:'Condition',opts:['Test bike','New','On order']},{k:'price',l:'Price (€)',type:'number'},{k:'factory',l:'Factory price ex VAT (€)',type:'number'},{k:'status',l:'Status',opts:['Draft','Listed','Reserved','Sold']},{k:'listed',l:'Listed on',type:'date'},{k:'url',l:'Buycycle link',type:'url',wide:1}];
-var PROS=[{k:'name',l:'Name',req:1},{k:'phone',l:'WhatsApp number, with country code'},{k:'lang',l:'Language',opts:['FR','IT','EN','Other']},{k:'heat',l:'Heat',opts:['Hot','Warm','Cold']},{k:'interest',l:'Interested in',wide:1},{k:'budget',l:'Budget (€)',type:'number'},{k:'last',l:'Last contact',type:'date'},{k:'next',l:'Next follow-up',type:'date'},{k:'action',l:'Next action',wide:1},{k:'notes',l:'Notes',type:'area',wide:1}];
+var PROS=[{k:'name',l:'Name',req:1},{k:'phone',l:'WhatsApp number, with country code'},{k:'lang',l:'Language',opts:['FR','IT','EN','Other']},{k:'heat',l:'Heat',opts:['Hot','Warm','Cold']},{k:'interest',l:'Interested in',wide:1},{k:'budget',l:'Budget (€)',type:'number'},{k:'last',l:'Last contact',type:'date'},{k:'next',l:'Next follow-up',type:'date'},{k:'action',l:'Next action',wide:1},{k:'message',l:'Message to send',type:'area',rows:6,wide:1},{k:'plan',l:'Plan (one step per line)',type:'area',rows:4,wide:1},{k:'context',l:'What happened',type:'area',wide:1},{k:'notes',l:'Notes',type:'area',wide:1}];
 function find(a,id){return a.filter(function(x){return x.id===id})[0]}
 function remove(a,id){var i=a.indexOf(find(a,id));if(i>=0)a.splice(i,1)}
 
@@ -706,6 +728,7 @@ app.addEventListener('click',function(e){
   if(act==='add-bike')openForm('Add bike',BIKE,{brand:'Officine Mattio',cond:'Test bike',status:'Listed',listed:today()},function(o){o.id=uid();o.mk={};S.bikes.push(o);save()});
   if(act==='edit-bike'){var b=find(S.bikes,id);openForm('Edit bike',BIKE,b,function(o){Object.assign(b,o);delete b.sample;save()},function(){remove(S.bikes,id);save()})}
   if(act==='sell'){var s=find(S.bikes,id);openForm('Mark as sold',[{k:'soldPrice',l:'Sold price (€)',type:'number'},{k:'soldDate',l:'Sale date',type:'date'},{k:'channel',l:'Channel',opts:['Buycycle','In store']}],{soldPrice:s.price,soldDate:today(),channel:'Buycycle'},function(o){Object.assign(s,o);s.status='Sold';delete s.sample;save()})}
+  if(act==='copy-msg'){var pm=find(S.prospects,id),el=document.getElementById('msg-'+id);var sel=function(){if(el){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}};if(navigator.clipboard&&pm){navigator.clipboard.writeText(pm.message).then(function(){t.textContent='Copied ✓';setTimeout(function(){t.textContent='Copy message'},1600)}).catch(function(){sel();t.textContent='Selected – copy it'})}else{sel();t.textContent='Selected – copy it'}return}
   if(act==='tog-pro'){openPros[id]=!openPros[id];render();return}
   if(act==='add-todo')openForm('Add task',[{k:'text',l:'Task',req:1,wide:1},{k:'date',l:'Date',type:'date'}],{date:today()},function(o){S.todos=S.todos||[];o.id=uid();S.todos.push(o);save()});
   if(act==='add-prospect')openForm('Add prospect',PROS,{lang:'FR',heat:'Warm',last:today()},function(o){o.id=uid();S.prospects.push(o);save()});
